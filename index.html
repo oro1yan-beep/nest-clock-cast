@@ -23,26 +23,27 @@ h1 {
     font-size: 36px;
 }
 
-p {
-    color: #aaa;
-    margin-bottom: 30px;
-}
-
-google-cast-launcher {
-    width: 100px;
-    height: 100px;
-    --disconnected-color: white;
-    --connected-color: #4caf50;
+button {
+    margin-top: 25px;
+    padding: 18px 35px;
+    font-size: 22px;
+    border: 0;
+    border-radius: 12px;
+    cursor: pointer;
 }
 
 #status {
-    margin-top: 30px;
+    margin-top: 25px;
     color: #aaa;
+    font-size: 18px;
 }
 </style>
 
 <script>
+let castReady = false;
+
 window['__onGCastApiAvailable'] = function(isAvailable) {
+
     const status = document.getElementById('status');
 
     if (!isAvailable) {
@@ -50,33 +51,69 @@ window['__onGCastApiAvailable'] = function(isAvailable) {
         return;
     }
 
-    cast.framework.CastContext.getInstance().setOptions({
+    const context = cast.framework.CastContext.getInstance();
+
+    context.setOptions({
         receiverApplicationId: 'E645EF29',
         autoJoinPolicy: chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED
     });
 
-    status.textContent = 'Cast API ready';
+    castReady = true;
 
-    cast.framework.CastContext.getInstance().addEventListener(
+    status.textContent =
+        'Cast API ready / State: ' + context.getCastState();
+
+    context.addEventListener(
         cast.framework.CastContextEventType.CAST_STATE_CHANGED,
         function(event) {
-            status.textContent = 'Cast state: ' + event.castState;
+            status.textContent =
+                'Cast state: ' + event.castState;
         }
     );
 };
+
+async function startCast() {
+
+    const status = document.getElementById('status');
+
+    if (!castReady) {
+        status.textContent = 'Cast SDK가 아직 준비되지 않았습니다.';
+        return;
+    }
+
+    try {
+        status.textContent = 'Opening Cast device selector...';
+
+        await cast.framework.CastContext
+            .getInstance()
+            .requestSession();
+
+        status.textContent = 'Cast session started';
+
+    } catch (error) {
+        status.textContent =
+            'Cast error: ' + (error.description || error.message || error);
+    }
+}
 </script>
 
 <script src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1"></script>
+
 </head>
 
 <body>
 
 <h1>Nest Clock</h1>
+
 <p>Nest Hub에서 커스텀 시계를 실행합니다.</p>
 
-<google-cast-launcher></google-cast-launcher>
+<button onclick="startCast()">
+    Cast to Nest Hub
+</button>
 
-<div id="status">Loading Cast SDK...</div>
+<div id="status">
+Loading Cast SDK...
+</div>
 
 </body>
 </html>
