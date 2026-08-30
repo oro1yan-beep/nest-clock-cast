@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Nest Clock Cast</title>
+
+<style>
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: #111;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+h1 {
+    font-size: 36px;
+}
+
+p {
+    color: #aaa;
+    margin-bottom: 30px;
+}
+
+google-cast-launcher {
+    width: 100px;
+    height: 100px;
+    --disconnected-color: white;
+    --connected-color: #4caf50;
+}
+
+#status {
+    margin-top: 30px;
+    color: #aaa;
+}
+</style>
+
+<script>
+window['__onGCastApiAvailable'] = function(isAvailable) {
+    const status = document.getElementById('status');
+
+    if (!isAvailable) {
+        status.textContent = 'Cast API unavailable';
+        return;
+    }
+
+    cast.framework.CastContext.getInstance().setOptions({
+        receiverApplicationId: 'E645EF29',
+        autoJoinPolicy: chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED
+    });
+
+    status.textContent = 'Cast API ready';
+
+    cast.framework.CastContext.getInstance().addEventListener(
+        cast.framework.CastContextEventType.CAST_STATE_CHANGED,
+        function(event) {
+            status.textContent = 'Cast state: ' + event.castState;
+        }
+    );
+};
+</script>
+
+<script src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1"></script>
+</head>
+
+<body>
+
+<h1>Nest Clock</h1>
+<p>Nest Hub에서 커스텀 시계를 실행합니다.</p>
+
+<google-cast-launcher></google-cast-launcher>
+
+<div id="status">Loading Cast SDK...</div>
+
+</body>
+</html>
